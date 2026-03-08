@@ -147,7 +147,48 @@ namespace Ecommerce.CpDatos.Repositorio
 
         public Clientes ObtenerPorId(int id)
         {
-            throw new NotImplementedException();
+            Clientes cliente = null;
+
+            try
+            {
+                using (var conn = DbConnectionHelper.GetConnection())
+                using (var cmd = new SqlCommand(@"SELECT TOP 1 IdCliente, NombreCliente, Apellido1Cliente, Apellido2Cliente,
+                                                         TelefonoCliente, CorreoCliente, Clave, Estado, Reestablecer
+                                                  FROM sr.Clientes
+                                                  WHERE IdCliente = @IdCliente", conn))
+                {
+                    cmd.Parameters.AddWithValue("@IdCliente", id);
+                    cmd.CommandType = CommandType.Text;
+
+                    conn.Open();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            cliente = new Clientes
+                            {
+                                IdCliente = Convert.ToInt32(reader["IdCliente"]),
+                                NombreCliente = reader["NombreCliente"].ToString(),
+                                Apellido1Cliente = reader["Apellido1Cliente"].ToString(),
+                                Apellido2Cliente = reader["Apellido2Cliente"].ToString(),
+                                TelefonoCliente = reader["TelefonoCliente"].ToString(),
+                                CorreoCliente = reader["CorreoCliente"].ToString(),
+                                Clave = reader["Clave"].ToString(),
+                                Estado = Convert.ToBoolean(reader["Estado"]),
+                                Reestablecer = reader["Reestablecer"] == DBNull.Value
+                                    ? (bool?)null
+                                    : Convert.ToBoolean(reader["Reestablecer"])
+                            };
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                cliente = null;
+            }
+
+            return cliente;
         }
 
         public List<Clientes> ObtenerTodo()
@@ -162,7 +203,7 @@ namespace Ecommerce.CpDatos.Repositorio
                     sb.AppendLine("SELECT cl.IdCliente, cl.NombreCliente,");
                     sb.AppendLine("cl.Apellido1Cliente, cl.Apellido2Cliente,");
                     sb.AppendLine("cl.TelefonoCliente,");
-                    sb.AppendLine("cl.CorreoCliente, cl.Clave, cl.Estado, cl.Reestablecer,");
+                    sb.AppendLine("cl.CorreoCliente, cl.Clave, cl.Estado, cl.Reestablecer");
                     sb.AppendLine("FROM sr.Clientes cl");
 
                     SqlCommand cmd = new SqlCommand(sb.ToString(), conn)

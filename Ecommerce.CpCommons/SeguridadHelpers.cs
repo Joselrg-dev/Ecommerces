@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.IO;
+using System.Configuration;
 
 namespace Ecommerce.CpCommons
 {
@@ -57,19 +58,30 @@ namespace Ecommerce.CpCommons
             bool result;
             try
             {
+                string smtpHost = ObtenerConfigSegura("SMTP_HOST", "smtp.gmail.com");
+                string smtpPortTexto = ObtenerConfigSegura("SMTP_PORT", "587");
+                string smtpUser = ObtenerConfigSegura("SMTP_USER");
+                string smtpPassword = ObtenerConfigSegura("SMTP_PASSWORD");
+                string smtpFrom = ObtenerConfigSegura("SMTP_FROM", smtpUser);
+                bool smtpEnableSsl = bool.TryParse(ObtenerConfigSegura("SMTP_ENABLE_SSL", "true"), out bool ssl) && ssl;
+                int smtpPort = int.TryParse(smtpPortTexto, out int puerto) ? puerto : 587;
+
+                if (string.IsNullOrWhiteSpace(smtpUser) || string.IsNullOrWhiteSpace(smtpPassword) || string.IsNullOrWhiteSpace(smtpFrom))
+                    return false;
+
                 MailMessage mail = new MailMessage();
                 mail.To.Add(correo);
-                mail.From = new MailAddress("jr703596@gmail.com");
+                mail.From = new MailAddress(smtpFrom);
                 mail.Subject = asunto;
                 mail.Body = mensaje;
                 mail.IsBodyHtml = true;
 
                 var smtp = new SmtpClient()
                 {
-                    Credentials = new NetworkCredential("jr7035960@gmail.com", "ddsw rkue hiih neiq"),
-                    Host = "smtp.gmail.com",
-                    Port = 587,
-                    EnableSsl = true
+                    Credentials = new NetworkCredential(smtpUser, smtpPassword),
+                    Host = smtpHost,
+                    Port = smtpPort,
+                    EnableSsl = smtpEnableSsl
                 };
 
                 smtp.Send(mail);
@@ -82,6 +94,16 @@ namespace Ecommerce.CpCommons
             }
 
             return result;
+        }
+
+        private static string ObtenerConfigSegura(string key, string valorPredeterminado = "")
+        {
+            var value = Environment.GetEnvironmentVariable(key);
+            if (!string.IsNullOrWhiteSpace(value))
+                return value;
+
+            var appSetting = ConfigurationManager.AppSettings[key];
+            return string.IsNullOrWhiteSpace(appSetting) ? valorPredeterminado : appSetting;
         }
 
         // Convierte un archivo en su representación Base64.
