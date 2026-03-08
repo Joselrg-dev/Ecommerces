@@ -63,7 +63,10 @@ namespace Ecommerce.CpNegocio.Services
 
         public Roles ObtenerPorId(int id)
         {
-            throw new NotImplementedException();
+            if (id <= 0)
+                throw new ArgumentException("Id inválido para buscar rol.");
+
+            return _rolRepositorio.ObtenerPorId(id);
         }
     }
 }

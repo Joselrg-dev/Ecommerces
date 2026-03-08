@@ -61,7 +61,7 @@ namespace Ecommerce.CpNegocio.Services
             if (id <= 0)
                 throw new ArgumentException("Id inválido para buscar producto.");
 
-            return _productoRepo.Listar().Find(p => p.IdProducto == id);
+            return _productoRepo.ObtenerPorId(id);
         }
 
         /// <summary>

@@ -138,7 +138,38 @@ namespace Ecommerce.CpDatos.Repositorio
 
         public Roles ObtenerPorId(int id)
         {
-            throw new NotImplementedException();
+            Roles rol = null;
+
+            try
+            {
+                using (var conn = DbConnectionHelper.GetConnection())
+                using (var cmd = new SqlCommand("SELECT TOP 1 IdRol, NombreRol, DescripcionRol, Estado FROM sr.Roles WHERE IdRol = @IdRol", conn))
+                {
+                    cmd.Parameters.AddWithValue("@IdRol", id);
+                    cmd.CommandType = CommandType.Text;
+
+                    conn.Open();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            rol = new Roles
+                            {
+                                IdRol = Convert.ToInt32(reader["IdRol"]),
+                                NombreRol = reader["NombreRol"].ToString(),
+                                DescripcionRol = reader["DescripcionRol"].ToString(),
+                                Estado = Convert.ToBoolean(reader["Estado"])
+                            };
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                rol = null;
+            }
+
+            return rol;
         }
     }
 }

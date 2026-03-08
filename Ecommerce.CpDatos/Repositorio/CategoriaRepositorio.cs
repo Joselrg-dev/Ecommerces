@@ -21,7 +21,7 @@ namespace Ecommerce.CpDatos.Repositorio
             try
             {
                 using (var conn = DbConnectionHelper.GetConnection())
-                using (var cmd = new SqlCommand("sp_actualizarCategoria"))
+                using (var cmd = new SqlCommand("sp_actualizarCategoria", conn))
                 {
                     cmd.Parameters.AddWithValue("IdCategoria", categorias.IdCategoria);
                     cmd.Parameters.AddWithValue("NombreCategoria", categorias.NombreCategoria);
@@ -140,7 +140,38 @@ namespace Ecommerce.CpDatos.Repositorio
 
         public Categorias ObtenerPorId(int id)
         {
-            throw new NotImplementedException();
+            Categorias categoria = null;
+
+            try
+            {
+                using (var conn = DbConnectionHelper.GetConnection())
+                using (var cmd = new SqlCommand("SELECT TOP 1 IdCategoria, NombreCategoria, DescripcionCategoria, Estado FROM sr.Categorias WHERE IdCategoria = @IdCategoria", conn))
+                {
+                    cmd.Parameters.AddWithValue("@IdCategoria", id);
+                    cmd.CommandType = CommandType.Text;
+
+                    conn.Open();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            categoria = new Categorias
+                            {
+                                IdCategoria = Convert.ToInt32(reader["IdCategoria"]),
+                                NombreCategoria = reader["NombreCategoria"].ToString(),
+                                DescripcionCategoria = reader["DescripcionCategoria"].ToString(),
+                                Estado = Convert.ToBoolean(reader["Estado"])
+                            };
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                categoria = null;
+            }
+
+            return categoria;
         }
     }
 }

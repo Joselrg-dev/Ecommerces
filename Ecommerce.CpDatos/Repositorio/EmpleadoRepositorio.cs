@@ -158,7 +158,59 @@ namespace Ecommerce.CpDatos.Repositorio
 
         public Empleados ObtenerPorId(int id)
         {
-            throw new NotImplementedException();
+            Empleados empleado = null;
+
+            try
+            {
+                using (var conn = DbConnectionHelper.GetConnection())
+                using (var cmd = new SqlCommand(@"SELECT TOP 1 e.IdEmpleado, e.CodigoEmpleado, e.NombreEmpleado,
+                                                         e.Apellido1Empleado, e.Apellido2Empleado,
+                                                         e.DireccionEmpleado, e.TelefonoEmpleado,
+                                                         e.CorreoEmpleado, e.Clave, e.Estado, e.Reestablecer,
+                                                         r.IdRol, r.NombreRol
+                                                  FROM sr.Empleados e
+                                                  INNER JOIN sr.Roles r ON r.IdRol = e.IdRol
+                                                  WHERE e.IdEmpleado = @IdEmpleado", conn))
+                {
+                    cmd.Parameters.AddWithValue("@IdEmpleado", id);
+                    cmd.CommandType = CommandType.Text;
+
+                    conn.Open();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            empleado = new Empleados
+                            {
+                                IdEmpleado = Convert.ToInt32(reader["IdEmpleado"]),
+                                CodigoEmpleado = reader["CodigoEmpleado"].ToString(),
+                                NombreEmpleado = reader["NombreEmpleado"].ToString(),
+                                Apellido1Empleado = reader["Apellido1Empleado"].ToString(),
+                                Apellido2Empleado = reader["Apellido2Empleado"].ToString(),
+                                DireccionEmpleado = reader["DireccionEmpleado"].ToString(),
+                                TelefonoEmpleado = reader["TelefonoEmpleado"].ToString(),
+                                CorreoEmpleado = reader["CorreoEmpleado"].ToString(),
+                                Clave = reader["Clave"].ToString(),
+                                Estado = Convert.ToBoolean(reader["Estado"]),
+                                Reestablecer = reader["Reestablecer"] == DBNull.Value
+                                    ? (bool?)null
+                                    : Convert.ToBoolean(reader["Reestablecer"]),
+                                Roles = new Roles
+                                {
+                                    IdRol = Convert.ToInt32(reader["IdRol"]),
+                                    NombreRol = reader["NombreRol"].ToString()
+                                }
+                            };
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                empleado = null;
+            }
+
+            return empleado;
         }
 
         public List<Empleados> ObtenerTodos()

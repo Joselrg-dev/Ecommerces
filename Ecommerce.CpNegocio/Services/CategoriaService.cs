@@ -64,7 +64,10 @@ namespace Ecommerce.CpNegocio.Services
 
         public Categorias ObtenerPorId(int id)
         {
-            throw new NotImplementedException();
+            if (id <= 0)
+                throw new ArgumentException("Id inválido para buscar categoría.");
+
+            return _categoriaRepositorio.ObtenerPorId(id);
         }
     }
 }

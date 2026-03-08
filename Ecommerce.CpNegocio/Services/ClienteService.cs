@@ -46,14 +46,13 @@ namespace Ecommerce.CpNegocio.Services
         public int Crear(Clientes clientes, out string mensaje)
         {
             mensaje = string.Empty;
-            if (!ValidarCliente(clientes, out mensaje))
+            if (ValidarCliente(clientes, out mensaje))
             {
                 clientes.Clave = SeguridadHelpers.GetSHA256(clientes.Clave);
                 return _clienteRepo.Insertar(clientes, out mensaje);
             }
             else
             {
-                mensaje = "Error: Cliente no registrado.";
                 return 0;
             }
         }
@@ -73,7 +72,10 @@ namespace Ecommerce.CpNegocio.Services
 
         public Clientes ObtenerPorId(int id)
         {
-            throw new NotImplementedException();
+            if (id <= 0)
+                throw new ArgumentException("Id inválido para buscar cliente.");
+
+            return _clienteRepo.ObtenerPorId(id);
         }
 
         public bool ReestablecerContraseña(int idCliente, string correo, out string mensaje)

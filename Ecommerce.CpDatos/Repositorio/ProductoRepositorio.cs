@@ -159,7 +159,7 @@ namespace Ecommerce.CpDatos.Repositorio
                 using (SqlConnection conn = DbConnectionHelper.GetConnection())
                 {
                     StringBuilder sb = new StringBuilder();
-                    sb.AppendLine("select pr.CodigoProducto as 'Código', pr.NombreProducto as 'Producto',");
+                    sb.AppendLine("select pr.IdProducto, pr.CodigoProducto as 'Código', pr.NombreProducto as 'Producto',");
                     sb.AppendLine("pr.DescripcionProducto as 'Descripción', pr.Cantidad 'Cantidad',");
                     sb.AppendLine("pr.Precio as 'Precio', pr.ImagenUrl as 'Url',");
                     sb.AppendLine("pr.NombreImagen as 'Imagen', ct.IdCategoria, ct.NombreCategoria 'Categoria', pr.Estado");
@@ -179,6 +179,7 @@ namespace Ecommerce.CpDatos.Repositorio
                         {
                             var producto = new Productos
                             {
+                                IdProducto = Convert.ToInt32(reader["IdProducto"]),
                                 CodigoProducto = reader["Código"].ToString(),
                                 NombreProducto = reader["Producto"].ToString(),
                                 DescripcionProducto = reader["Descripción"].ToString(),
@@ -210,7 +211,54 @@ namespace Ecommerce.CpDatos.Repositorio
 
         public Productos ObtenerPorId(int id)
         {
-            throw new NotImplementedException();
+            Productos producto = null;
+
+            try
+            {
+                using (var conn = DbConnectionHelper.GetConnection())
+                using (var cmd = new SqlCommand(@"SELECT TOP 1 p.IdProducto, p.CodigoProducto, p.NombreProducto,
+                                                         p.DescripcionProducto, p.Cantidad, p.Precio,
+                                                         p.ImagenUrl, p.NombreImagen, p.Estado,
+                                                         c.IdCategoria, c.NombreCategoria
+                                                  FROM sr.Productos p
+                                                  INNER JOIN sr.Categorias c ON c.IdCategoria = p.IdCategoria
+                                                  WHERE p.IdProducto = @IdProducto", conn))
+                {
+                    cmd.Parameters.AddWithValue("@IdProducto", id);
+                    cmd.CommandType = CommandType.Text;
+
+                    conn.Open();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            producto = new Productos
+                            {
+                                IdProducto = Convert.ToInt32(reader["IdProducto"]),
+                                CodigoProducto = reader["CodigoProducto"].ToString(),
+                                NombreProducto = reader["NombreProducto"].ToString(),
+                                DescripcionProducto = reader["DescripcionProducto"].ToString(),
+                                Cantidad = Convert.ToInt32(reader["Cantidad"]),
+                                Precio = Convert.ToDecimal(reader["Precio"]),
+                                ImagenUrl = reader["ImagenUrl"].ToString(),
+                                NombreImagen = reader["NombreImagen"].ToString(),
+                                Estado = Convert.ToBoolean(reader["Estado"]),
+                                Categorias = new Categorias
+                                {
+                                    IdCategoria = Convert.ToInt32(reader["IdCategoria"]),
+                                    NombreCategoria = reader["NombreCategoria"].ToString()
+                                }
+                            };
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                producto = null;
+            }
+
+            return producto;
         }
 
 

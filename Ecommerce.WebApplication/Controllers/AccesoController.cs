@@ -1,8 +1,6 @@
 ﻿using Ecommerce.CpCommons;
-using Ecommerce.CpDatos;
 using Ecommerce.CpDatos.Repositorio;
 using Ecommerce.CpEntities.Models;
-using Ecommerce.CpNegocio;
 using Ecommerce.CpNegocio.Services;
 using System;
 using System.Collections.Generic;
@@ -36,6 +34,15 @@ namespace Ecommerce.WebApplication.Controllers
         }
 
         /// <summary>
+        /// Vista de registro de cuenta para evitar rutas rotas desde login.
+        /// </summary>
+        /// <returns>Vista de registro.</returns>
+        public ActionResult Registrar()
+        {
+            return View();
+        }
+
+        /// <summary>
         /// Vista para reestablecer contraseña olvidada (flujo futuro).
         /// </summary>
         /// <returns>Vista de reestablecer contraseña</returns>
@@ -58,6 +65,13 @@ namespace Ecommerce.WebApplication.Controllers
         /// - Redirección a CambiarClave si se requiere reestablecimiento.  
         /// - Vista de login con error en caso contrario.
         /// </returns>
+        [HttpPost]
+        public ActionResult Registrar(string email)
+        {
+            TempData["Success"] = "Registro temporalmente no disponible. Contacta al administrador.";
+            return RedirectToAction("Index");
+        }
+
         [HttpPost]
         public ActionResult Index(string email, string password)
         {
@@ -180,16 +194,15 @@ namespace Ecommerce.WebApplication.Controllers
         [HttpPost]
         public ActionResult Reestablecer(string email)
         {
-            var objUsuario = new Empleados();
-            var repo = new EmpleadoRepositorio();
-            var empleadoService = new EmpleadoService(repo);
-            objUsuario = empleadoService.ListarEmpleado().Where(item => item.CorreoEmpleado == email).FirstOrDefault();
-
             if (string.IsNullOrWhiteSpace(email))
             {
                 ViewBag.Error = "Debes ingresar un correo válido.";
                 return View();
             }
+
+            var repo = new EmpleadoRepositorio();
+            var empleadoService = new EmpleadoService(repo);
+            var objUsuario = empleadoService.ListarEmpleado().Where(item => item.CorreoEmpleado == email).FirstOrDefault();
 
             if (objUsuario == null)
             {
